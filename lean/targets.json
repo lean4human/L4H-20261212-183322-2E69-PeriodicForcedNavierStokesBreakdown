@@ -31,8 +31,8 @@
         "locator": "Page 2, alternative D, equations 1–3 and 8–11, with the pressure erratum on PDF page 6.",
         "path": "README.md",
         "prior_credit": "OpenAI, Finite Time Blowup for Navier–Stokes, Corollary 10.6, proves this periodic alternative with zero initial velocity and a smooth force of compact time support.",
-        "revision": "8f50932196411e9704d64e2dc4977762fbc70637",
-        "sha256": "bb951ba6a905d278d04f6eb98116b157067633ef141d03628f3b856751f43994"
+        "revision": "4f12d2d78fab928781525c9d4eb94ab434132118",
+        "sha256": "522409321e49da31ccea144c8724393af9417b816d40147029c89da1817bebdf"
       },
       "state": "preparing",
       "target_digest": "2e712b69b37fde445e562cbe59e6f8b0957d33d57dd46eece14cbd3074919ad3"
