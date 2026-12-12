@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For $x\\in\\mathbb{R}^3$ and $t\\ge 0$, the equations and initial condition are",
+      "id": "space-and-time",
+      "lean_fragment": "abbrev ClayNSSpace := EuclideanSpace ℝ (Fin 3)\n\ndef clayNSSpacetime : Set (ClayNSSpace × ℝ) :=\n  Set.univ ×ˢ Set.Ici (0 : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The initial velocity $u_0:\\mathbb{R}^3\\to\\mathbb{R}^3$ is smooth, divergence-free",
+      "id": "smooth-solenoidal-initial-velocity",
+      "lean_fragment": "def clayNSDivergenceFree (v : ClayNSSpace → ClayNSSpace) : Prop :=\n  ∀ x, (fderiv ℝ v x).trace ℝ ClayNSSpace = 0\n\ndef clayNSInitial (u₀ : ClayNSSpace → ClayNSSpace) : Prop :=\n  ContDiff ℝ ∞ u₀ ∧ clayNSDivergenceFree u₀",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\partial_t u+(u\\cdot\\nabla_x)u=\\nu\\Delta_x u-\\nabla_x p+f,\\qquad",
+      "id": "momentum-equation",
+      "lean_fragment": "  ∀ x, ∀ t ≥ 0,\n    derivWithin (fun s => v x s) (Set.Ici 0) t + fderiv ℝ (fun y => v y t) x (v x t) =\n      ν • Δ (fun y => v y t) x - gradient (fun y => p y t) x + f x t",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\nabla_x\\cdot u=0,\\qquad u(x,0)=u_0(x).",
+      "id": "incompressibility-and-initial-trace",
+      "lean_fragment": "  (∀ t ≥ 0, clayNSDivergenceFree (fun x => v x t)) ∧\n  (∀ x, v x 0 = u₀ x) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A global smooth solution has $u,p\\in C^\\infty(\\mathbb{R}^3\\times[0,\\infty))$, with smoothness up to $t=0$.",
+      "id": "joint-smoothness",
+      "lean_fragment": "  ContDiffOn ℝ ∞ (fun z : ClayNSSpace × ℝ => v z.1 z.2) clayNSSpacetime ∧\n  ContDiffOn ℝ ∞ (fun z : ClayNSSpace × ℝ => p z.1 z.2) clayNSSpacetime ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The initial velocity $u_0:\\mathbb{R}^3\\to\\mathbb{R}^3$ is smooth, divergence-free and one-periodic in each spatial coordinate. One-periodicity means invariance under each shift $x\\mapsto x+e_j$ for $j=1,2,3$, where $e_j$ is the corresponding coordinate unit vector.",
+      "id": "initial-spatial-periodicity",
+      "lean_fragment": "def clayNSOnePeriodic {α : Type*} (g : ClayNSSpace → α) : Prop :=\n  ∀ x (j : Fin 3), g (x + EuclideanSpace.single j (1 : ℝ)) = g x\n\ndef clayNSPeriodicInitial (u₀ : ClayNSSpace → ClayNSSpace) : Prop :=\n  clayNSInitial u₀ ∧ clayNSOnePeriodic u₀",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In the periodic setting $u$ and $p$ are both one-periodic in each spatial coordinate for every $t\\ge 0$. The equations use their lifts from the torus $\\mathbb{R}^3/\\mathbb{Z}^3$.",
+      "id": "velocity-and-pressure-periodicity",
+      "lean_fragment": "  ∃ (v : ClayNSSpace → ℝ → ClayNSSpace) (p : ClayNSSpace → ℝ → ℝ),\n    clayNSClassicalSolution ν u₀ f v p ∧\n    (∀ t ≥ 0, clayNSOnePeriodic (fun x => v x t)) ∧\n    ∀ t ≥ 0, clayNSOnePeriodic (fun x => p x t)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The force $f:\\mathbb{R}^3\\times[0,\\infty)\\to\\mathbb{R}^3$ is smooth and one-periodic in each spatial coordinate for every $t\\ge 0$. For every spatial multi-index $\\alpha$ and nonnegative integers $m,K$, a constant $C_{\\alpha,m,K}$ satisfies\n$$\n\\lvert\\partial_x^\\alpha\\partial_t^m f(x,t)\\rvert\\le C_{\\alpha,m,K}(1+t)^{-K}\n\\quad\\text{for all }x\\in\\mathbb{R}^3,\\ t\\ge 0.\n$$",
+      "id": "periodic-time-decaying-force",
+      "lean_fragment": "def clayNSPeriodicForce (f : ClayNSSpace → ℝ → ClayNSSpace) : Prop :=\n  ContDiffOn ℝ ∞ (fun z : ClayNSSpace × ℝ => f z.1 z.2) clayNSSpacetime ∧\n  (∀ t ≥ 0, clayNSOnePeriodic (fun x => f x t)) ∧\n  ∀ m : ℕ, ∀ K : ℝ, ∃ C : ℝ, ∀ x, ∀ t ≥ 0,\n    ‖iteratedFDerivWithin ℝ m (fun z : ClayNSSpace × ℝ => f z.1 z.2)\n        clayNSSpacetime (x, t)‖ ≤ C / Real.rpow (1 + t) K",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every viscosity $\\nu>0$, exhibit an admissible periodic initial velocity $u_0$ and external force $f$ for which there is no global smooth periodic solution on the three-dimensional torus.",
+      "id": "viscosity-and-breakdown-quantifiers",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ ν : ℝ, 0 < ν →\n    ∃ (u₀ : ClayNSSpace → ClayNSSpace) (f : ClayNSSpace → ℝ → ClayNSSpace),\n      clayNSPeriodicInitial u₀ ∧ clayNSPeriodicForce f ∧ ¬ clayNSPeriodicSolution ν u₀ f",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-4f12d2d78fab928781525c9d4eb94ab434132118",
+  "reading": {
+    "en": {
+      "contribution": "This entry expresses in Lean that a periodic fluid can have admissible initial motion and forcing for which there is no global smooth periodic velocity and pressure.",
+      "credit": "Charles L. Fefferman wrote the official Clay problem description. Corollary 10.6 of OpenAI’s Finite Time Blowup for Navier–Stokes gives a torus example starting from rest with a force of compact time support. The Formal Conjectures Authors supplied the upstream formal statement.",
+      "motivation": "Can a smooth force that repeats in space and dies away rapidly in time prevent smooth flow for all time on the three-dimensional torus?",
+      "statement": "For every viscosity $\\nu>0$, exhibit an admissible periodic initial velocity $u_0$ and external force $f$ for which there is no global smooth periodic solution on the three-dimensional torus.\n\nWrite $u_0(x)$ for the initial velocity, $f(x,t)$ for the external force, $u(x,t)\\in\\mathbb{R}^3$ for the velocity and $p(x,t)\\in\\mathbb{R}$ for the pressure. For $x\\in\\mathbb{R}^3$ and $t\\ge 0$, the equations and initial condition are\n\n$$\n\\partial_t u+(u\\cdot\\nabla_x)u=\\nu\\Delta_x u-\\nabla_x p+f,\\qquad\n\\nabla_x\\cdot u=0,\\qquad u(x,0)=u_0(x).\n$$\n\nHere $\\Delta_x$ is the spatial Laplacian applied to each velocity component. A global smooth solution has $u,p\\in C^\\infty(\\mathbb{R}^3\\times[0,\\infty))$, with smoothness up to $t=0$.\n\nIn the periodic setting $u$ and $p$ are both one-periodic in each spatial coordinate for every $t\\ge 0$. The equations use their lifts from the torus $\\mathbb{R}^3/\\mathbb{Z}^3$.\n\nThis statement is alternative D of the four alternatives in the Clay problem.",
+      "title": "Breakdown of forced three-dimensional Navier–Stokes solutions on the torus"
+    },
+    "zh": {
+      "contribution": "本条目用 Lean 表达存在合格的周期初值与外力，使全局光滑的周期速度和压力不存在。",
+      "credit": "Charles L. Fefferman 撰写了克雷数学研究所的正式题目说明。OpenAI 的《Navier–Stokes 方程的有限时间爆破》推论 10.6 给出了从静止开始的环面实例，外力仅在有限时间内作用。Formal Conjectures 作者提供了上游形式化陈述。",
+      "motivation": "在三维环面中，光滑且随时间快速衰减的空间周期外力，能否使流动无法始终保持光滑？",
+      "statement": "对每个黏性系数 $\\nu>0$，构造满足下述条件的周期初始速度 $u_0$ 和外力 $f$，使得三维环面上不存在全局光滑周期解。\n\n记 $u_0(x)$ 为初始速度，$f(x,t)$ 为外力，$u(x,t)\\in\\mathbb{R}^3$ 为速度，$p(x,t)\\in\\mathbb{R}$ 为压力。对 $x\\in\\mathbb{R}^3$ 和 $t\\ge 0$，方程与初始条件为\n\n$$\n\\partial_t u+(u\\cdot\\nabla_x)u=\\nu\\Delta_x u-\\nabla_x p+f,\\qquad\n\\nabla_x\\cdot u=0,\\qquad u(x,0)=u_0(x).\n$$\n\n其中 $\\Delta_x$ 对速度的各分量施加空间拉普拉斯算子。全局光滑解满足 $u,p\\in C^\\infty(\\mathbb{R}^3\\times[0,\\infty))$，光滑性包括 $t=0$。\n\n周期情形要求 $u$ 与 $p$ 在每个 $t\\ge 0$ 都对各空间坐标以一为周期。方程以它们从三维环面 $\\mathbb{R}^3/\\mathbb{Z}^3$ 提升到全空间后的函数书写。\n\n这是克雷原题四个选项中的分支 D。",
+      "title": "带外力的三维 Navier–Stokes 周期解失效"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-183322-2E69-PeriodicForcedNavierStokesBreakdown",
+  "review_scope": {
+    "boundary_cases": "The equations use the within-time derivative at zero, and the velocity and pressure are periodic there as well. Viscosity is strictly positive and lattice invariance applies at the seams of the torus.",
+    "correspondence": {
+      "conclusion": "For those same witnesses, no jointly smooth velocity and pressure pair satisfying the three equations and both spatial periodicity conditions exists on the full nonnegative half-line.",
+      "correspondence": "Unfolding the Lean predicates gives the component equations on the periodic lifts and enforces the two solution periodicities, including pressure. Positive unit shifts imply all integer translations.",
+      "definitions": "Three-dimensional Euclidean fields invariant under each unit-coordinate shift represent fields on the three-dimensional torus. Divergence is the spatial Jacobian trace, and the momentum equation uses the within-time derivative and the spatial Laplacian and pressure gradient.",
+      "hypotheses": "For each positive viscosity the witnesses must be a smooth divergence-free spatially periodic initial field and a smooth spatially periodic force with rapid decay in time for every mixed derivative.",
+      "reviewer": "site-review-YwO_3r51RS-FaWMAXkBkclgX00g-EOsb0uhcYdOYJ1Q",
+      "scope": "This proposition is the forced torus breakdown alternative (D), with the pressure erratum. Fefferman supplies the original question, OpenAI’s Corollary 10.6 supplies the subsequent written result, and the pinned Formal Conjectures file supplies the formal statement.",
+      "source_statement": "Fefferman’s official Clay statement, printed page 2, alternative (D), invokes equations (1)–(3) and (8)–(11), with the pressure condition in the first sentence of the errata on PDF page 6."
+    },
+    "dependencies": "The frozen target uses Mathlib and its own predicates. The upstream Formal Conjectures declaration is used for statement comparison. Its placeholder proof supplies no proof of the frozen proposition.",
+    "domains": "The spatial argument is the lift in three-dimensional Euclidean space of a torus point and time ranges over the closed nonnegative half-line. Initial velocity, velocity and force are vector-valued, and pressure is scalar-valued.",
+    "nonvacuity": "Nonzero constant velocities are admissible initial data, and a smooth time bump times a constant vector gives an admissible force. Taking both data and force to be zero gives a global periodic solution, so the negated existence condition adds an independent requirement.",
+    "preparer": "site-publication-4f12d2d78fab928781525c9d4eb94ab434132118",
+    "reviewer": "site-review-YwO_3r51RS-FaWMAXkBkclgX00g-EOsb0uhcYdOYJ1Q",
+    "source_sha256": "522409321e49da31ccea144c8724393af9417b816d40147029c89da1817bebdf",
+    "target_digest": "2e712b69b37fde445e562cbe59e6f8b0957d33d57dd46eece14cbd3074919ad3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Charles L. Fefferman"
+    ],
+    "locator": "Page 2, alternative D, equations 1–3 and 8–11, with the pressure erratum on PDF page 6.",
+    "path": "README.md",
+    "prior_credit": "OpenAI, Finite Time Blowup for Navier–Stokes, Corollary 10.6, proves this periodic alternative with zero initial velocity and a smooth force of compact time support.",
+    "revision": "4f12d2d78fab928781525c9d4eb94ab434132118",
+    "sha256": "522409321e49da31ccea144c8724393af9417b816d40147029c89da1817bebdf"
+  },
+  "source_digest": "522409321e49da31ccea144c8724393af9417b816d40147029c89da1817bebdf",
+  "sources": {
+    "README.md": {
+      "sha256": "522409321e49da31ccea144c8724393af9417b816d40147029c89da1817bebdf"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\").\nYou may obtain a copy of the License at https://www.apache.org/licenses/LICENSE-2.0\nUnless required by applicable law or agreed to in writing, software distributed under the License\nis distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND.\nSee the License for the specific language governing permissions and limitations under the License.\n\nAdapted from https://github.com/google-deepmind/formal-conjectures/blob/9bc65daced6ad17f08f3fada894af359ce75c38b/FormalConjectures/Millennium/NavierStokes.lean.\nThis file specializes to dimension three and packages the definitions for one Clay alternative.\n-/\n\nopen ContDiff Set InnerProductSpace MeasureTheory EuclideanGeometry\nopen scoped Laplacian\n\nabbrev ClayNSSpace := EuclideanSpace ℝ (Fin 3)\n\ndef clayNSSpacetime : Set (ClayNSSpace × ℝ) :=\n  Set.univ ×ˢ Set.Ici (0 : ℝ)\n\ndef clayNSDivergenceFree (v : ClayNSSpace → ClayNSSpace) : Prop :=\n  ∀ x, (fderiv ℝ v x).trace ℝ ClayNSSpace = 0\n\ndef clayNSInitial (u₀ : ClayNSSpace → ClayNSSpace) : Prop :=\n  ContDiff ℝ ∞ u₀ ∧ clayNSDivergenceFree u₀\n\ndef clayNSClassicalSolution (ν : ℝ) (u₀ : ClayNSSpace → ClayNSSpace)\n    (f v : ClayNSSpace → ℝ → ClayNSSpace) (p : ClayNSSpace → ℝ → ℝ) : Prop :=\n  ContDiffOn ℝ ∞ (fun z : ClayNSSpace × ℝ => v z.1 z.2) clayNSSpacetime ∧\n  ContDiffOn ℝ ∞ (fun z : ClayNSSpace × ℝ => p z.1 z.2) clayNSSpacetime ∧\n  (∀ t ≥ 0, clayNSDivergenceFree (fun x => v x t)) ∧\n  (∀ x, v x 0 = u₀ x) ∧\n  ∀ x, ∀ t ≥ 0,\n    derivWithin (fun s => v x s) (Set.Ici 0) t + fderiv ℝ (fun y => v y t) x (v x t) =\n      ν • Δ (fun y => v y t) x - gradient (fun y => p y t) x + f x t\n\ndef clayNSOnePeriodic {α : Type*} (g : ClayNSSpace → α) : Prop :=\n  ∀ x (j : Fin 3), g (x + EuclideanSpace.single j (1 : ℝ)) = g x\n\ndef clayNSPeriodicInitial (u₀ : ClayNSSpace → ClayNSSpace) : Prop :=\n  clayNSInitial u₀ ∧ clayNSOnePeriodic u₀\n\ndef clayNSPeriodicSolution (ν : ℝ) (u₀ : ClayNSSpace → ClayNSSpace)\n    (f : ClayNSSpace → ℝ → ClayNSSpace) : Prop :=\n  ∃ (v : ClayNSSpace → ℝ → ClayNSSpace) (p : ClayNSSpace → ℝ → ℝ),\n    clayNSClassicalSolution ν u₀ f v p ∧\n    (∀ t ≥ 0, clayNSOnePeriodic (fun x => v x t)) ∧\n    ∀ t ≥ 0, clayNSOnePeriodic (fun x => p x t)\n\ndef clayNSPeriodicForce (f : ClayNSSpace → ℝ → ClayNSSpace) : Prop :=\n  ContDiffOn ℝ ∞ (fun z : ClayNSSpace × ℝ => f z.1 z.2) clayNSSpacetime ∧\n  (∀ t ≥ 0, clayNSOnePeriodic (fun x => f x t)) ∧\n  ∀ m : ℕ, ∀ K : ℝ, ∃ C : ℝ, ∀ x, ∀ t ≥ 0,\n    ‖iteratedFDerivWithin ℝ m (fun z : ClayNSSpace × ℝ => f z.1 z.2)\n        clayNSSpacetime (x, t)‖ ≤ C / Real.rpow (1 + t) K\n\n/-- Clay Navier–Stokes alternative D. -/\ndef wishpool_target_prop : Prop :=\n  ∀ ν : ℝ, 0 < ν →\n    ∃ (u₀ : ClayNSSpace → ClayNSSpace) (f : ClayNSSpace → ℝ → ClayNSSpace),\n      clayNSPeriodicInitial u₀ ∧ clayNSPeriodicForce f ∧ ¬ clayNSPeriodicSolution ν u₀ f\n",
+    "state": "preparing",
+    "target_digest": "2e712b69b37fde445e562cbe59e6f8b0957d33d57dd46eece14cbd3074919ad3"
+  },
+  "target_id": "proposition"
+}
